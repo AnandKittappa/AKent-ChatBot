@@ -1,0 +1,20 @@
+/*
+ *
+ *  * Copyright (c) 2026 Anand, AKent. All rights reserved.
+ *  * This code is provided as-is without any warranty or guarantee.
+ *
+ */
+
+package com.akent.ChatBot;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class ChatBotApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(ChatBotApplication.class, args);
+	}
+
+}

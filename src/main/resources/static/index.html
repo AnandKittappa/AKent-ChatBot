@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatBot Multi-Provider API Tester</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-send {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-send:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-providers {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-providers:hover {
+            background: #e0e0e0;
+        }
+
+        .response-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .response-label {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        #response,
+        #providers-list {
+            background: #f5f5f5;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 5px;
+            min-height: 100px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #333;
+        }
+
+        .loading {
+            color: #667eea;
+            font-style: italic;
+        }
+
+        .error {
+            color: #d32f2f;
+            background: #ffebee;
+            border-left-color: #d32f2f;
+        }
+
+        .success {
+            color: #388e3c;
+            background: #e8f5e9;
+            border-left-color: #388e3c;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #1565c0;
+        }
+
+        .provider-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .provider-card {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .provider-code {
+            font-weight: 600;
+            color: #667eea;
+            font-family: 'Courier New', monospace;
+        }
+
+        .provider-name {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 ChatBot Multi-Provider API</h1>
+        <p class="subtitle">Test different AI providers with your prompts</p>
+
+        <div class="info-box">
+            💡 <strong>Tip:</strong> Select a provider (OpenAI, Gemini, etc.) and enter your prompt to get a response.
+        </div>
+
+        <form id="chatForm">
+            <div class="form-group">
+                <label for="prompt">Your Prompt:</label>
+                <textarea id="prompt" placeholder="Enter your question or prompt here..." required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="provider">Provider:</label>
+                <select id="provider" required>
+                    <option value="openai">OpenAI (GPT-4o)</option>
+                    <option value="gemini">Google Gemini</option>
+                    <option value="anthropic">Anthropic Claude</option>
+                </select>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn-send">Send Message</button>
+                <button type="button" class="btn-providers" onclick="getProviders()">Get Providers Info</button>
+            </div>
+        </form>
+
+        <div class="response-section">
+            <div class="response-label">Response:</div>
+            <div id="response">Ready to receive response...</div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('chatForm');
+        const responseDiv = document.getElementById('response');
+        const promptInput = document.getElementById('prompt');
+        const providerSelect = document.getElementById('provider');
+
+        // Load default prompt from localStorage if available
+        window.addEventListener('load', () => {
+            const savedPrompt = localStorage.getItem('lastPrompt');
+            if (savedPrompt) {
+                promptInput.value = savedPrompt;
+            }
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const prompt = promptInput.value.trim();
+            const provider = providerSelect.value;
+
+            if (!prompt) {
+                responseDiv.textContent = 'Please enter a prompt';
+                responseDiv.className = 'error';
+                return;
+            }
+
+            // Save prompt to localStorage
+            localStorage.setItem('lastPrompt', prompt);
+
+            responseDiv.textContent = 'Loading...';
+            responseDiv.className = 'loading';
+
+            try {
+                const encodedPrompt = encodeURIComponent(prompt);
+                const response = await fetch(`/api/chat?prompt=${encodedPrompt}&provider=${provider}`);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.text();
+                responseDiv.textContent = data;
+                responseDiv.className = 'success';
+            } catch (error) {
+                responseDiv.textContent = `Error: ${error.message}\n\nMake sure:\n1. The server is running\n2. The API key for ${provider} is configured\n3. The provider is supported`;
+                responseDiv.className = 'error';
+            }
+        });
+
+        async function getProviders() {
+            responseDiv.textContent = 'Loading providers...';
+            responseDiv.className = 'loading';
+
+            try {
+                const response = await fetch('/api/chat/providers');
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                let html = 'Available Providers:\n\n';
+                const providers = data.providers || [];
+
+                if (providers.length === 0) {
+                    html += 'No providers available';
+                } else {
+                    providers.forEach((provider, index) => {
+                        html += `${index + 1}. ${provider.displayName} (code: "${provider.code}")\n`;
+                    });
+                }
+
+                responseDiv.textContent = html;
+                responseDiv.className = '';
+            } catch (error) {
+                responseDiv.textContent = `Error: ${error.message}`;
+                responseDiv.className = 'error';
+            }
+        }
+
+        // Set default prompt
+        if (!promptInput.value) {
+            promptInput.value = 'Tell me a joke';
+        }
+    </script>
+</body>
+</html>
+

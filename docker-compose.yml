@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  chatbot:
+    build: .
+    container_name: chatbot-app
+    ports:
+      - "8080:8080"
+    environment:
+      # OpenAI Configuration
+      SPRING_AI_OPENAI_API_KEY: ${OPENAI_API_KEY}
+      SPRING_AI_OPENAI_CHAT_OPTIONS_MODEL: gpt-4o
+
+      # Google Gemini Configuration
+      SPRING_AI_GOOGLE_GEMINI_API_KEY: ${GEMINI_API_KEY}
+
+      # Anthropic Claude Configuration
+      SPRING_AI_ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+
+      # Application name
+      SPRING_APPLICATION_NAME: ChatBot
+
+    # Restart policy
+    restart: unless-stopped
+
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 1G
+        reservations:
+          cpus: '1'
+          memory: 512M
+
+    # Logging
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    # Health check
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/api/chat/providers"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+# Network for internal communication
+networks:
+  default:
+    name: chatbot-network
+    driver: bridge
+
+# Volumes (if needed for persistence)
+volumes:
+  chatbot-logs:
+    driver: local
+
